@@ -11,3 +11,14 @@ progress { width: 100%; height: 1rem; }
 .error { color: #b42318; font-weight: 600; }
 .alerts { background: #ddf4ff; border: 1px solid #54aeff; border-radius: 6px; padding: .3rem .9rem; margin: .6rem 0; }
 .alerts p { margin: .35rem 0; }
+
+/* account menu */
+.top { display: flex; justify-content: space-between; align-items: center; }
+.acct { position: relative; }
+.acct summary { list-style: none; cursor: pointer; font-size: 1.4rem; line-height: 1; padding: .3rem .6rem; border: 1px solid #c9d1d9; border-radius: 6px; user-select: none; }
+.acct summary::-webkit-details-marker { display: none; }
+.acct-menu { position: absolute; right: 0; top: 2.4rem; min-width: 15rem; background: #fff; border: 1px solid #c9d1d9; border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.12); padding: .5rem .8rem; z-index: 10; }
+.acct-menu a { display: block; padding: .35rem 0; }
+.acct-menu p { margin: .2rem 0 .4rem; }
+.acct-menu form { margin: .4rem 0 .2rem; }
+.acct-menu hr { border: 0; border-top: 1px solid #e1e4e8; margin: .4rem 0; }

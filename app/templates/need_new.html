@@ -55,7 +55,7 @@
     <p><button type="submit">Submit for review</button></p>
   </form>
   <hr>
-  <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">Sign out</button></form>
+  
   <script type="application/json" id="districts-data">{{ districts_by_province|tojson }}</script>
   <script type="application/json" id="limits-data">{{ limits|tojson }}</script>
   <script>
