@@ -775,6 +775,8 @@ BEGIN
         RETURN NULL;
     END IF;
     SELECT * INTO n FROM needs WHERE id = NEW.need_id;
+    -- earlier notices about this pledge are no longer current: mark them read before adding the new one
+    UPDATE notifications SET read_at = now() WHERE read_at IS NULL AND user_id IN (NEW.supporter_id, n.requester_id) AND position(NEW.ref_code IN message) > 0;
     IF OLD.status = 'pledged' AND NEW.status = 'sent' THEN
         PERFORM add_notification(n.requester_id, 'A donor says they sent ' || amt || ref || ' to your account. Open your page to answer.', '/needs/mine');
     ELSIF OLD.status = 'sent' AND NEW.status = 'confirmed' THEN

@@ -161,7 +161,7 @@ try:
     check("no notice contains a contact or the account number", not any(x in every for x in (S1_CONTACT, REQ_CONTACT, IBAN, "Ayse Demir")))
 
     # history page
-    check("donor has unread notices", unread("ntf_s1") == 2)
+    check("donor has one unread notice, the confirmation (the older ones were marked read)", unread("ntf_s1") == 1)
     h = c1.get("/notifications")
     check("history page loads", h.status_code == 200)
     check("history lists both notices", "now in progress" in h.text and "confirmed as received" in h.text)
