@@ -32,7 +32,7 @@ The platform never holds goods and keeps no photo or other proof of a handover. 
 
 Each money pledge gets a random reference code (for example AB-K7MQ-4RXT). The donor puts it in the transfer description. The requester sees it beside pledges marked sent, so a bank statement line can be matched to a pledge without knowing who the donor is. It is a matching aid, not proof of payment: the platform cannot see transfers, and a donor can leave it out.
 
-Signed-in people see short notices at the top of every page when something changes (a pledge made, marked sent, confirmed, disputed or settled, an item offer released, a need approved, and so on). They are written by the database, use fixed text without names or contacts, and are listed, and marked read, at `/notifications`. They exist only inside the application: there is no email or push message.
+Signed-in people see short notices at the top of every page when something changes (a pledge made, marked sent, confirmed, disputed or settled, an item offer released, a need approved, and so on). They are written by the database, use fixed text without names or contacts, and are listed, and marked read, at `/notifications`. They exist only inside the application: there is no email or push message. When a pledge moves on, its older notices are marked read, so the banner shows only the current one; item offers still keep their old notice until the history page is opened.
 
 A requester or supporter can delete their account at `/account/delete`. It asks for the password and is refused while anything is still open (a pending or public request, an unanswered pledge or offer, or their own open pledge or offer). Deleting anonymizes the account in place and overwrites what is private, but keeps the records other people and the statistics depend on (`THREAT_MODEL.md`, section 2.8).
 
@@ -53,9 +53,10 @@ Built, and covered by script tests (counts are in `THREAT_MODEL.md`, section 5):
 - A privacy budget that is spent atomically and cannot be refunded by the app, and an append-only audit log.
 - A reference code on every money pledge, shown to the donor, the requester (once sent) and the verifier.
 - In-app notifications written by database triggers, with a banner on signed-in pages and a history page.
+- An account menu (three lines, top right) on every signed-in page: My page, Notifications, Delete my account and Sign out.
 - Account deletion for requesters and supporters, by anonymizing in place, refused while anything is open.
 
-Checked in a browser, not by a test: the analyst and admin pages, and the requester's "My needs" page. The board, the pledge pages, the verifier pages and the analytics result pages have script tests but have not been looked at in a browser on this version. The interface has not been restyled. The item pages and the item groupings have script tests; no browser check is recorded here. The notification banner, the reference code and the account deletion page also have script tests only.
+Checked in a browser, not by a test: the analyst and admin pages, and the requester's "My needs" page. The board, the pledge pages, the verifier pages and the analytics result pages have script tests but have not been looked at in a browser on this version. The interface has not been restyled. The item pages and the item groupings have script tests; no browser check is recorded here. The notification banner, the history page, the reference code, account deletion and the account menu were also walked through in a browser on 28 and 29 November 2026 with throwaway accounts (THREAT_MODEL.md, section 5), on the normal paths and the refused deletion; disputes and the verifier's pledge pages were not.
 
 Not built:
 
@@ -109,7 +110,7 @@ To regenerate the two Python lists, run these from the project root, in this ord
 The scripts in `dev/` are run from the project root as modules, for example `python -m dev.test_board`. Each asks for the database owner's password with hidden input, refuses to run on a database without this schema, and creates and removes its own throwaway accounts. They never touch real accounts or the real budgets. Do not run them against a database that holds real data. To run the main ones in turn:
 
 ```powershell
-foreach ($t in "test_schema","test_roles","test_admin","test_requesters","test_verifiers","test_board","test_supporters","test_receipts","test_suggestion","test_friendly_errors","test_polish","test_notices","test_header","test_stats","test_analytics_engine","test_analytics_routes","test_withdrawal_reason","test_item_schema","test_item_posting","test_item_verify","test_item_board","test_item_claims","test_item_handover","test_item_chase","test_item_stats","test_item_analytics","test_pledge_code","test_notifications","test_account_delete","test_approve_link","test_signin_polish","test_empty_hint") {
+foreach ($t in "test_schema","test_roles","test_admin","test_requesters","test_verifiers","test_board","test_supporters","test_receipts","test_suggestion","test_friendly_errors","test_polish","test_notices","test_header","test_stats","test_analytics_engine","test_analytics_routes","test_withdrawal_reason","test_item_schema","test_item_posting","test_item_verify","test_item_board","test_item_claims","test_item_handover","test_item_chase","test_item_stats","test_item_analytics","test_pledge_code","test_notifications","test_account_delete","test_account_menu","test_notice_clear","test_approve_link","test_signin_polish","test_empty_hint","test_admin_params","test_event_names") {
   "=== $t"
   python -m dev.$t 2>&1 | Select-String "^FAIL|PASS|Traceback|AssertionError"
 }

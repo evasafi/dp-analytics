@@ -30,11 +30,18 @@ Every test below that touches the database asks for the database owner's passwor
 | `test_pledge_code.py` | The transfer reference code on money pledges: format, who sees it and when, grants, backfill |
 | `test_notifications.py` | The in-app notices written by triggers, who gets which, the banner, the history page, the grants |
 | `test_account_delete.py` | Account deletion: the blocker list, the password check, the anonymizing, the rows that stay |
+| `test_account_menu.py` | The account menu on every signed-in page: who sees which items, one sign-out form per page, the unread count, signing out from the menu |
+| `test_notice_clear.py` | Notices marked read when a pledge moves on: donor and requester, dispute and settlement, two pledges at once, self-cancel and expiry |
+| `test_approve_link.py` | After approving, the verifier's queue links to the need's public page; other outcomes do not. It only reads the database |
+| `test_signin_polish.py` | The sign-in prompts on the board and need pages for visitors, supporters and other roles. It only reads the database |
+| `test_empty_hint.py` | The board's empty-state message: no matches for the filters, no needs at all, a page past the end. It only reads the database |
+| `test_admin_params.py` | The admin audit log shows query parameters as a sentence, not as a Python dict. It only reads the database |
+| `test_event_names.py` | Readable event names in the verifier's pledge history. It reads source only and cannot render the page, so look at one pledge's history in a browser |
 
 To run them in turn:
 
 ```powershell
-foreach ($t in "test_schema","test_roles","test_admin","test_requesters","test_verifiers","test_board","test_supporters","test_receipts","test_suggestion","test_friendly_errors","test_polish","test_notices","test_header","test_stats","test_analytics_engine","test_analytics_routes","test_withdrawal_reason","test_item_schema","test_item_posting","test_item_verify","test_item_board","test_item_claims","test_item_handover","test_item_chase","test_item_stats","test_item_analytics","test_pledge_code","test_notifications","test_account_delete","test_approve_link","test_signin_polish","test_empty_hint") {
+foreach ($t in "test_schema","test_roles","test_admin","test_requesters","test_verifiers","test_board","test_supporters","test_receipts","test_suggestion","test_friendly_errors","test_polish","test_notices","test_header","test_stats","test_analytics_engine","test_analytics_routes","test_withdrawal_reason","test_item_schema","test_item_posting","test_item_verify","test_item_board","test_item_claims","test_item_handover","test_item_chase","test_item_stats","test_item_analytics","test_pledge_code","test_notifications","test_account_delete","test_account_menu","test_notice_clear","test_approve_link","test_signin_polish","test_empty_hint","test_admin_params","test_event_names") {
   "=== $t"
   python -m dev.$t 2>&1 | Select-String "^FAIL|PASS|Traceback|AssertionError"
 }
