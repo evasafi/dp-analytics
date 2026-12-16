@@ -63,10 +63,16 @@
           <span class="impact-fig"><span data-count="{{ stats.open }}">{{ stats.open }}</span></span>
           <span class="impact-what">open need{{ "" if stats.open == 1 else "s" }} on the board right now</span>
         </div>
+        {% if stats.show_items %}
+        <div class="impact-row">
+          <span class="impact-fig"><span data-count="{{ stats.units }}">{{ stats.units }}</span></span>
+          <span class="impact-what">item unit{{ "" if stats.units == 1 else "s" }} confirmed by requesters, from {{ stats.claimants }} donor{{ "" if stats.claimants == 1 else "s" }}</span>
+        </div>
+        {% endif %}
       </div>
     </div>
     <div class="vh"><p class="note" id="stats">So far: <strong>{{ stats.fulfilled }}</strong> need{{ "" if stats.fulfilled == 1 else "s" }} fulfilled out of <strong>{{ stats.posted }}</strong> published, <strong>{{ stats.confirmed }}</strong> confirmed by requesters, from <strong>{{ stats.donors }}</strong> donor{{ "" if stats.donors == 1 else "s" }}. Every figure is demo data.</p></div>
-  {% if stats.show_items %}<p class="note" id="item-stats">Items: <strong>{{ stats.fulfilled_items }}</strong> of the fulfilled needs {{ "was an item need" if stats.fulfilled_items == 1 else "were item needs" }}. Requesters confirmed <strong>{{ stats.units }}</strong> unit{{ "" if stats.units == 1 else "s" }} of items, from <strong>{{ stats.claimants }}</strong> donor{{ "" if stats.claimants == 1 else "s" }}. </p>{% endif %}
+  {% if stats.show_items %}<div class="vh"><p class="note" id="item-stats">Items: <strong>{{ stats.fulfilled_items }}</strong> of the fulfilled needs {{ "was an item need" if stats.fulfilled_items == 1 else "were item needs" }}. Requesters confirmed <strong>{{ stats.units }}</strong> unit{{ "" if stats.units == 1 else "s" }} of items, from <strong>{{ stats.claimants }}</strong> donor{{ "" if stats.claimants == 1 else "s" }}. </p></div>{% endif %}
   </section>
   <section class="suggest">
     <h3>Got any suggestions for us? Tell us!</h3>
