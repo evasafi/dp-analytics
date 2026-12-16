@@ -48,7 +48,7 @@ def current_user(request: Request):
     if not token:
         raise HTTPException(status_code=401, detail="not signed in")
     try:
-        data = _signer.loads(token, max_age=MAX_AGE)
+        data, issued = _signer.loads(token, max_age=MAX_AGE, return_timestamp=True)
     except BadSignature:  # also covers expired tokens
         raise HTTPException(status_code=401, detail="invalid or expired session")
     with engine.connect() as c:
@@ -59,6 +59,8 @@ def current_user(request: Request):
         ).one_or_none()
     if row is None:
         raise HTTPException(status_code=401, detail="unknown user")
+    if row.pw_changed_at is not None and issued < row.pw_changed_at:
+        raise HTTPException(status_code=401, detail="password changed, sign in again")
     return row
 
 
