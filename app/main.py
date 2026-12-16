@@ -15,7 +15,7 @@ def root(request: Request):
     try:
         user = current_user(request)
     except HTTPException:
-        return RedirectResponse("/login", status_code=303)
+        return RedirectResponse("/home", status_code=303)
     home = {"analyst": "/analyst", "admin": "/admin", "requester": "/needs/mine", "verifier": "/verify", "supporter": "/support"}
     return RedirectResponse(home.get(user.role, "/me"), status_code=303)
 
@@ -241,6 +241,10 @@ app.include_router(notifications_routes.router)
 from app.routes import account as account_routes
 
 app.include_router(account_routes.router)
+from app.routes import feedback as feedback_routes
+app.include_router(feedback_routes.router)
+from app.routes import profile as profile_routes
+app.include_router(profile_routes.router)
 
 
 # ---------------- friendly error pages for browsers ----------------

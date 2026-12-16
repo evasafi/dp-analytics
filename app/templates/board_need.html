@@ -2,7 +2,7 @@
 {% from "_ledger.html" import ledger %}
 {% block title %}{{ c.label }}{% endblock %}
 {% block content %}
-  <p><a href="/board">Back to the board</a>{% if viewer %} | Signed in as <strong>{{ viewer.username }}</strong> ({{ viewer.role }}) | <a href="/me">My page</a>{% else %} | <a href="/login">Sign in</a> | <a href="/register">Create an account</a>{% endif %}</p>
+  <p><a href="/board">Back to the board</a>{% if viewer %} | Signed in as <strong>{{ viewer.username }}</strong> ({{ viewer.role }}) | <a href="/">My page</a>{% else %} | <a href="/login">Sign in</a> | <a href="/register">Create an account</a>{% endif %}</p>
   <h3>{{ c.label }} in {{ c.place }}{% if c.event %} ({{ c.event }}){% endif %}</h3>
   <p class="note">Posted {{ c.month }}. {% if c.item %}Needs {{ c.goal }}. {{ c.used_text }}. Preferred handover: {{ c.handover_label }}{% else %}Goal {{ c.goal }}{% endif %}{% if c.euro %}, about {{ goal_try }} TRY at 1 euro = {{ rate }} lira. This is an estimate: the real amount depends on the exchange rate when money is sent{% endif %}.</p>
   {{ ledger(c) }}

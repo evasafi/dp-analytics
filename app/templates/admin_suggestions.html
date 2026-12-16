@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Suggestions{% endblock %}
+{% block content %}
+<h3 class="page-title">Suggestions</h3>
+<p class="note">{{ unread }} unread. Newest first, at most 200 shown. Senders are not identified, only the kind of account.</p>
+{% for r in rows %}
+<article class="need{{ '' if r.read else ' unread' }}">
+  <div class="note">{{ r.created }} | from {{ r.sender }}{% if not r.read %} | unread{% endif %}</div>
+  <p class="msg">{{ r.message }}</p>
+  {% if not r.read %}<form method="post" action="/admin/suggestions/{{ r.id }}/read"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">Mark as read</button></form>{% endif %}
+</article>
+{% else %}
+<p>No suggestions yet.</p>
+{% endfor %}
+{% endblock %}

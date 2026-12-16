@@ -206,7 +206,7 @@ try:
           all(d["count"] == expect_r.get(d["name"], 0) for d in cl.get("/board/map-data?purpose=rent_housing").json()))
 
     # ---- the credit line
-    check("the map credit is hidden until the map has drawn", 'id="map-credit" hidden' in page)
+    check("the map credit is hidden until the map has drawn", 'id="map-credit" hidden' in cl.get("/home").text)
 
     # ---- overdue pledges stop counting
     reset_rate()

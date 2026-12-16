@@ -63,7 +63,7 @@ check("need, visitor: no signed-in line", "Signed in as" not in r.text)
 
 r = get(f"/board/{nid}", sup)
 check("need, supporter: loads", r.status_code == 200, r.status_code)
-check("need, supporter: signed-in line with my page link", "Signed in as" in r.text and 'href="/me"' in r.text)
+check("need, supporter: signed-in line with my page link", "Signed in as" in r.text and ') | <a href="/">My page</a>' in r.text)
 check("need, supporter: pledge link", PLEDGE in r.text)
 check("need, supporter: no sign-in or register links", 'href="/login"' not in r.text and 'href="/register"' not in r.text)
 

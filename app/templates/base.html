@@ -3,28 +3,38 @@
 <head>
   <meta charset="utf-8">
   <title>{% block title %}AidBridge{% endblock %}</title>
-  <link rel="stylesheet" href="/static/style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css?v=31">
+  {% block head %}{% endblock %}
 </head>
 <body>
-  <header class="top">
-    <h1>AidBridge</h1>
+  <header class="top"><div class="wrap bar">
+    <h1><a class="brand" href="/home">AidBridge</a></h1>
+    <nav class="nav"><a href="/home">Home</a><a href="/board">Needs board</a></nav>
     {% set who = user or viewer %}
     {% if who %}<details class="acct">
       <summary aria-label="Account menu" title="Account menu">&#9776;</summary>
       <div class="acct-menu">
-        <p class="note">{{ who.username }} ({{ who.role }})</p>
+        {% if who.avatar_seed is defined %}<img class="avatar-sm" src="/avatar/me.svg?v={{ who.avatar_seed }}" alt="" width="36" height="36">{% endif %}
+        <p class="note">{% if who.display_name %}{{ who.display_name }} &middot; {% endif %}{{ who.username }} ({{ who.role }})</p>
+        <a href="/profile">Profile and security</a>
         <a href="/">My page</a>
         <a href="/notifications">Notifications{% if banner %} ({{ banner[0].total }} unread){% endif %}</a>
         {% if who.role in ('requester', 'supporter') %}<a href="/account/delete">Delete my account</a>{% endif %}
         <hr>
         <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit">Sign out</button></form>
       </div>
-    </details>{% endif %}
-  </header>
+    </details>{% else %}
+    <div class="auth"><a class="btn outline" href="/login">Sign in</a><a class="btn" href="/register">Create an account</a></div>{% endif %}
+  </div></header>
+  <div class="wrap">
   {% if banner %}<div class="alerts" role="status">
     {% for b in banner %}<p>{{ b.message }}{% if b.link %} <a href="{{ b.link }}">Open</a>{% endif %}</p>{% endfor %}
     <p class="note"><a href="/notifications">All notifications{% if banner[0].total > banner|length %} ({{ banner[0].total }} unread){% endif %}</a></p>
   </div>{% endif %}
-  {% block content %}{% endblock %}
+  <main class="page">{% block content %}{% endblock %}</main>
+  </div>
+<footer class="foot">AidBridge is a student prototype. Every need and account you see in the demo is invented.<p class="legal">&copy; 2026 AidBridge. All rights reserved.</p></footer>
 </body>
 </html>

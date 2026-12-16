@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Suggestions{% endblock %}
+{% block content %}
+<section class="suggest-page">
+  <h3 class="page-title">Got any suggestions for us?</h3>
+  <p class="note">Tell us what would make AidBridge better. Your message goes to the admin. We do not ask for your name or contact details. We record only whether it came from a visitor or from a kind of account, such as a supporter, never who you are.</p>
+  {% if sent %}<div class="note ok">Thank you. Your suggestion was sent.</div>{% endif %}
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  <form method="post" action="/suggest">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Your suggestion
+      <textarea name="message" rows="8" maxlength="2000" required>{{ message }}</textarea>
+    </label>
+    <p class="note"><span id="count">0</span> of 2000 characters</p>
+    <button type="submit">Send suggestion</button>
+  </form>
+</section>
+<script>
+  (function () {
+    var t = document.querySelector('textarea[name=message]'), c = document.getElementById('count');
+    if (!t || !c) return;
+    function u() { c.textContent = t.value.length; }
+    t.addEventListener('input', u);
+    u();
+  })();
+</script>
+{% endblock %}

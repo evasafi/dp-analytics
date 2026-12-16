@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Admin{% endblock %}
 {% block content %}
+<p><a class="btn" href="/admin/suggestions">Read suggestions</a></p>
   <p>Signed in as <strong>{{ user.username }}</strong> (admin).</p>
   {% for b in budgets %}<p>Privacy budget, {{ b.name }}: spent <strong>{{ "%.1f"|format(b.spent) }}</strong> of {{ "%.1f"|format(b.total) }} ({{ "%.1f"|format(b.remaining) }} remaining).</p>{% endfor %}
 

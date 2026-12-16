@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Profile and security - AidBridge{% endblock %}
+{% block content %}
+{% set shown = typed if typed is not none else (user.display_name or "") %}
+<h2>Profile and security</h2>
+{% if ok %}<p class="flash" role="status">{{ ok }}</p>{% endif %}
+{% if error %}<p class="flash bad" role="alert">{{ error }}</p>{% endif %}
+
+<section class="card profile-head">
+  <img class="avatar-lg" src="/avatar/me.svg?v={{ user.avatar_seed }}" alt="Your profile picture" width="96" height="96">
+  <div>
+    <h3>{{ user.display_name or user.username }}</h3>
+    <p class="note">Signed in as {{ user.username }} ({{ user.role }})</p>
+    <form method="post" action="/profile/avatar">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button type="submit" class="btn outline">Shuffle my picture</button>
+    </form>
+  </div>
+</section>
+
+<section class="card">
+  <h3>Display name</h3>
+  <form method="post" action="/profile/name" class="profile-form">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Name (up to 40 characters)<br>
+      <input type="text" name="display_name" maxlength="40" value="{{ shown }}" autocomplete="nickname">
+    </label>
+    <button type="submit" class="btn">Save name</button>
+  </form>
+  <p class="note">Leave it empty to use your username. Your picture and display name are shown only to you, in your own menu and on this page. Your username is what you sign in with and cannot be changed here.</p>
+</section>
+
+{% if user.role in ("requester", "supporter") %}
+<section class="card">
+  <h3>Delete account</h3>
+  <p><a href="/account/delete">Delete my account</a></p>
+</section>
+{% endif %}
+{% endblock %}

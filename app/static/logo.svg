@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 6 240 130" role="img" aria-label="AidBridge">
+<g fill="#167C80">
+<rect x="57.25" y="60" width="5.5" height="58"/>
+<rect x="58.6" y="16" width="2.8" height="46"/>
+<path d="M0 0C-3.30 -5.04 -3.30 -12.96 0 -18C3.30 -12.96 3.30 -5.04 0 0Z" transform="translate(60 57) rotate(-30)"/>
+<path d="M0 0C-3.30 -5.04 -3.30 -12.96 0 -18C3.30 -12.96 3.30 -5.04 0 0Z" transform="translate(60 57) rotate(30)"/>
+<path d="M0 0C-3.10 -4.74 -3.10 -12.18 0 -16.92C3.10 -12.18 3.10 -4.74 0 0Z" transform="translate(60 48) rotate(-30)"/>
+<path d="M0 0C-3.10 -4.74 -3.10 -12.18 0 -16.92C3.10 -12.18 3.10 -4.74 0 0Z" transform="translate(60 48) rotate(30)"/>
+<path d="M0 0C-2.84 -4.33 -2.84 -11.15 0 -15.48C2.84 -11.15 2.84 -4.33 0 0Z" transform="translate(60 39) rotate(-30)"/>
+<path d="M0 0C-2.84 -4.33 -2.84 -11.15 0 -15.48C2.84 -11.15 2.84 -4.33 0 0Z" transform="translate(60 39) rotate(30)"/>
+<path d="M0 0C-2.44 -3.73 -2.44 -9.59 0 -13.32C2.44 -9.59 2.44 -3.73 0 0Z" transform="translate(60 30) rotate(-30)"/>
+<path d="M0 0C-2.44 -3.73 -2.44 -9.59 0 -13.32C2.44 -9.59 2.44 -3.73 0 0Z" transform="translate(60 30) rotate(30)"/>
+<path d="M0 0C-3.00 -4.48 -3.00 -11.52 0 -16C3.00 -11.52 3.00 -4.48 0 0Z" transform="translate(60 24)"/>
+<circle cx="60" cy="60" r="3.6"/>
+<rect x="177.25" y="60" width="5.5" height="58"/>
+<rect x="178.6" y="16" width="2.8" height="46"/>
+<path d="M0 0C-3.30 -5.04 -3.30 -12.96 0 -18C3.30 -12.96 3.30 -5.04 0 0Z" transform="translate(180 57) rotate(-30)"/>
+<path d="M0 0C-3.30 -5.04 -3.30 -12.96 0 -18C3.30 -12.96 3.30 -5.04 0 0Z" transform="translate(180 57) rotate(30)"/>
+<path d="M0 0C-3.10 -4.74 -3.10 -12.18 0 -16.92C3.10 -12.18 3.10 -4.74 0 0Z" transform="translate(180 48) rotate(-30)"/>
+<path d="M0 0C-3.10 -4.74 -3.10 -12.18 0 -16.92C3.10 -12.18 3.10 -4.74 0 0Z" transform="translate(180 48) rotate(30)"/>
+<path d="M0 0C-2.84 -4.33 -2.84 -11.15 0 -15.48C2.84 -11.15 2.84 -4.33 0 0Z" transform="translate(180 39) rotate(-30)"/>
+<path d="M0 0C-2.84 -4.33 -2.84 -11.15 0 -15.48C2.84 -11.15 2.84 -4.33 0 0Z" transform="translate(180 39) rotate(30)"/>
+<path d="M0 0C-2.44 -3.73 -2.44 -9.59 0 -13.32C2.44 -9.59 2.44 -3.73 0 0Z" transform="translate(180 30) rotate(-30)"/>
+<path d="M0 0C-2.44 -3.73 -2.44 -9.59 0 -13.32C2.44 -9.59 2.44 -3.73 0 0Z" transform="translate(180 30) rotate(30)"/>
+<path d="M0 0C-3.00 -4.48 -3.00 -11.52 0 -16C3.00 -11.52 3.00 -4.48 0 0Z" transform="translate(180 24)"/>
+<circle cx="180" cy="60" r="3.6"/>
+</g>
+<g fill="none" stroke="#167C80" stroke-linecap="round" stroke-linejoin="round">
+<path stroke-width="3.2" d="M60 60 Q120.0 132 180 60"/>
+<path stroke-width="3.2" d="M60 60 L16 114"/>
+<path stroke-width="3.2" d="M180 60 L224 114"/>
+<path stroke-width="1.6" d="M72 74.16 L77 117 M84 84.24 L89 117 M96 91.44 L101 117 M108 95.76 L113 117 M120 97.20 L120 117 M132 95.76 L127 117 M144 91.44 L139 117 M156 84.24 L151 117 M168 74.16 L163 117"/>
+</g>
+<rect x="8" y="117" width="224" height="6" rx="3" fill="#167C80"/>
+</svg>
