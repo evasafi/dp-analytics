@@ -11,11 +11,18 @@ from app.web import check_csrf, client_ip, render
 router = APIRouter()
 
 OK = {"name": "Your display name was saved.", "avatar": "Your picture was shuffled.",
-      "password": "Your password was changed. Other devices were signed out."}
+      "password": "Your password was changed. Other devices were signed out.",
+      "email": "Your email address was saved."}
+
+
+def _email_of(uid):
+    with engine.connect() as c:
+        return c.execute(text("SELECT email FROM users WHERE id = :i"), {"i": uid}).scalar()
 
 
 def _page(request, user, status=200, error=None, ok=None, typed=None):
-    return render(request, "profile.html", status_code=status, user=user, error=error, ok=ok, typed=typed)
+    return render(request, "profile.html", status_code=status, user=user, error=error, ok=ok, typed=typed,
+                  email=_email_of(user.id))
 
 
 @router.get("/profile")
@@ -87,3 +94,31 @@ def password_submit(request: Request, current: str = Form(""), new: str = Form("
     resp = RedirectResponse("/profile?ok=password", status_code=303)
     resp.set_cookie(COOKIE, make_session(user.id), max_age=MAX_AGE, httponly=True, samesite="strict")
     return resp
+
+def _email_page(request, user, status=200, error=None, typed=None):
+    return render(request, "email.html", status_code=status, user=user, error=error,
+                  email=_email_of(user.id), typed=typed)
+
+
+@router.get("/profile/email")
+def email_page(request: Request, user=Depends(current_user)):
+    return _email_page(request, user)
+
+
+@router.post("/profile/email")
+def email_submit(request: Request, password: str = Form(""), email: str = Form(""), csrf: str = Form(""),
+                 user=Depends(current_user)):
+    check_csrf(request, csrf)
+    ip = client_ip(request)
+    if is_locked(user.username, ip):
+        return _email_page(request, user, 429, "Too many wrong passwords. Try again in a few minutes. Nothing was changed.", email)
+    with engine.connect() as c:
+        stored = c.execute(text("SELECT password_hash FROM users WHERE id = :i"), {"i": user.id}).scalar_one()
+    if not verify_password(stored, password):
+        record_failure(user.username, ip)
+        return _email_page(request, user, 400, "That is not your current password. Nothing was changed.", email)
+    with engine.begin() as c:
+        done = c.execute(text("SELECT set_email(:u, :m)"), {"u": user.id, "m": email}).scalar_one()
+    if not done:
+        return _email_page(request, user, 400, "That does not look like an email address. Nothing was changed.", email)
+    return RedirectResponse("/profile?ok=email", status_code=303)

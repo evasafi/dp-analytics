@@ -31,6 +31,12 @@
 </section>
 
 <section class="card">
+  <h3>Email</h3>
+  <p>{% if email %}{{ email }} <span class="note">(not confirmed)</span>{% else %}No email address saved.{% endif %}</p>
+  <p><a href="/profile/email">{% if email %}Change or remove my email{% else %}Add an email address{% endif %}</a></p>
+</section>
+
+<section class="card">
   <h3>Password</h3>
   <p><a href="/profile/password">Change my password</a></p>
 </section>

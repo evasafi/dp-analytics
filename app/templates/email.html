@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Email address - AidBridge{% endblock %}
+{% block content %}
+{% set shown = typed if typed is not none else (email or "") %}
+<h2>Email address</h2>
+<p><a href="/profile">Back to profile</a></p>
+{% if error %}<p class="flash bad" role="alert">{{ error }}</p>{% endif %}
+<section class="card">
+  <form method="post" action="/profile/email">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <p><label>Email address (leave empty to remove it)<br>
+      <input type="email" name="email" maxlength="254" value="{{ shown }}" autocomplete="email"></label></p>
+    <p><label>Your current password<br>
+      <input type="password" name="password" autocomplete="current-password" required></label></p>
+    <p><button type="submit" class="btn">Save email</button></p>
+  </form>
+  <p class="note">AidBridge does not send any email today, so this address is stored but not confirmed. It is kept only so that a password reset can be added later. It is never shown to other people, and deleting your account erases it.</p>
+</section>
+{% endblock %}
