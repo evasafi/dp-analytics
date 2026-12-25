@@ -1,7 +1,5 @@
 ﻿from dataclasses import dataclass
-from itertools import product
 
-from sqlalchemy import text
 
 REGIONS = [f"region_{i}" for i in range(1, 9)]
 HOUSEHOLD = list(range(1, 13))
@@ -50,32 +48,3 @@ def validate(spec: Spec) -> None:
             raise ValueError("filter value not allowed")
     if cell_count(spec) > MAX_CELLS:
         raise ValueError("too many cells")
-
-
-def _where(spec: Spec, dataset_id: int):
-    clauses, params = ["dataset_id = :d"], {"d": dataset_id}
-    for i, (dim, values) in enumerate(spec.filters):
-        names = []
-        for j, v in enumerate(values):
-            k = f"f{i}_{j}"
-            params[k] = v
-            names.append(f":{k}")
-        clauses.append(f"{DIMS[dim][0]} IN ({', '.join(names)})")
-    return " AND ".join(clauses), params
-
-
-def true_aggregates(conn, dataset_id: int, spec: Spec) -> dict:
-    """Return {cell: (count, clipped_sum)} for every cell, including empty ones."""
-    validate(spec)
-    where, params = _where(spec, dataset_id)
-    sel = [f"{DIMS[d][0]} AS g{i}" for i, d in enumerate(spec.group_by)]
-    sel += ["count(*) AS n",
-            "COALESCE(SUM(LEAST(GREATEST(monthly_transfer, 0), 500)), 0) AS s"]
-    sql = f"SELECT {', '.join(sel)} FROM beneficiaries WHERE {where}"
-    if spec.group_by:
-        sql += " GROUP BY " + ", ".join(f"g{i}" for i in range(len(spec.group_by)))
-    cells = {key: (0, 0.0) for key in product(*[DIMS[d][1] for d in spec.group_by])}
-    for r in conn.execute(text(sql), params):
-        key = tuple(r[i] for i in range(len(spec.group_by)))
-        cells[key] = (int(r.n), float(r.s))
-    return cells
