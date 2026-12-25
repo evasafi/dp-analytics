@@ -90,7 +90,7 @@ _PHONE_LIKE = re.compile(r"(?:\d[\s\-().+]*){7,}")
 
 
 def _name_words(s: str) -> set:
-    return {w for w in re.findall(r"[^\W\d_]+", s.lower()) if len(w) >= 3}
+    return {w for w in re.findall(r"[^\W\d_]+", (s or "").lower()) if len(w) >= 3}
 
 
 def public_text_problem(public_text: str, contact: str, payee_name: str, username: str, max_len: int = 300,
@@ -105,7 +105,7 @@ def public_text_problem(public_text: str, contact: str, payee_name: str, usernam
         return f"The {what} must not contain an email address or a link."
     if _PHONE_LIKE.search(t):
         return f"The {what} looks like it contains a phone number or an account number. Remove digits that could identify someone."
-    if len(contact) >= 3 and contact.lower() in low:
+    if contact and len(contact) >= 3 and contact.lower() in low:
         return f"The {what} contains {owner} contact details."
     if _name_words(payee_name) & _name_words(t):
         return f"The {what} contains part of the account holder's name. Do not name anyone."
