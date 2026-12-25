@@ -170,7 +170,7 @@ try:
 
     # ---- filters, sorting, paging
     reset_rate()
-    pub = rows("SELECT id, purpose, province, confirmed, promised, goal FROM public_needs")
+    pub = rows("SELECT id, purpose, province, confirmed, promised, goal, need_kind, confirmed_units, promised_units, quantity_needed FROM public_needs")
     t = lambda html_: int(re.search(r"(\d+) open need", html_).group(1))
     check("the total equals the number of published needs", t(page) == len(pub) == one("SELECT count(*) FROM needs WHERE status = 'published'"))
     r = cl.get("/board?purpose=rent_housing")
@@ -183,7 +183,9 @@ try:
            cl.get("/board?purpose='; DROP TABLE needs;--").status_code, cl.get("/board/map-data?purpose=gold").status_code]
     check("unknown filters are refused (400): " + str(bad), all(c == 400 for c in bad))
     check("page numbers are validated (0 and 1001 give 422)", cl.get("/board?page=0").status_code == 422 and cl.get("/board?page=1001").status_code == 422)
-    order = {"new": lambda p: -p[0], "least": lambda p: (float(p[3]) / p[5], -p[0]), "near": lambda p: (-float(p[4]) / p[5], -p[0])}
+    cr = lambda p: float(p[7]) / p[9] if p[6] == "item" else float(p[3]) / float(p[5])
+    pr = lambda p: float(p[8]) / p[9] if p[6] == "item" else float(p[4]) / float(p[5])
+    order = {"new": lambda p: -p[0], "least": lambda p: (cr(p), -p[0]), "near": lambda p: (-pr(p), -p[0])}
     firsts = {k: cards(cl.get(f"/board?sort={k}").text)[0] for k in order}
     check("sorting by newest, least funded and closest to the goal puts the right need first: " + str(firsts),
           all(firsts[k] == sorted(pub, key=order[k])[0][0] for k in order))
