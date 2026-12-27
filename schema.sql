@@ -14,6 +14,9 @@ CREATE TABLE users (
     created_at    timestamptz NOT NULL DEFAULT now()
 );
 
+-- Usernames are unique ignoring case, so Admin and admin cannot both exist
+CREATE UNIQUE INDEX users_username_lower_key ON users (lower(username));
+
 -- One row per analytics dataset: the global privacy budget
 CREATE TABLE datasets (
     id            serial PRIMARY KEY,
