@@ -2,7 +2,7 @@
 from fastapi import APIRouter, Depends, Form, Request
 from sqlalchemy import text
 
-from app.auth import COOKIE, require_role, verify_password
+from app.auth import clear_session_cookie, require_role, verify_password
 from app.db import engine
 from app.ratelimit import is_locked, record_failure
 from app.web import check_csrf, client_ip, render
@@ -55,5 +55,5 @@ def delete_submit(request: Request, password: str = Form(...), confirm: str = Fo
     if not done:
         return _page(request, user, 409, "Something on your account is still open, so nothing was deleted. Finish the items below first.")
     resp = render(request, "account_deleted.html")
-    resp.delete_cookie(COOKIE)
+    clear_session_cookie(resp)
     return resp

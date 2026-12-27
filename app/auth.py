@@ -43,6 +43,15 @@ def make_session(user_id: int) -> str:
     return _signer.dumps({"uid": user_id})
 
 
+def set_session_cookie(resp, user_id: int) -> None:
+    resp.set_cookie(COOKIE, make_session(user_id), max_age=MAX_AGE, httponly=True, samesite="strict",
+                    secure=settings.cookie_secure)
+
+
+def clear_session_cookie(resp) -> None:
+    resp.delete_cookie(COOKIE, httponly=True, samesite="strict", secure=settings.cookie_secure)
+
+
 def current_user(request: Request):
     token = request.cookies.get(COOKIE)
     if not token:

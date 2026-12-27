@@ -50,7 +50,7 @@ def render(request: Request, name: str, status_code: int = 200, **ctx):
         request, name, {"csrf": raw, "banner": _banner(ctx), **ctx}, status_code=status_code
     )
     if new_cookie:
-        resp.set_cookie(CSRF_COOKIE, new_cookie, httponly=True, samesite="strict")
+        resp.set_cookie(CSRF_COOKIE, new_cookie, httponly=True, samesite="strict", secure=settings.cookie_secure)
     return resp
 
 

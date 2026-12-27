@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Form, Request
 from fastapi.responses import RedirectResponse, Response
 from sqlalchemy import text
 
-from app.auth import COOKIE, MAX_AGE, current_user, hash_password, make_session, verify_password
+from app.auth import current_user, hash_password, set_session_cookie, verify_password
 from app.avatar import svg_for
 from app.db import engine
 from app.ratelimit import is_locked, record_failure
@@ -92,7 +92,7 @@ def password_submit(request: Request, current: str = Form(""), new: str = Form("
         return _pw_page(request, user, 409, "Your password could not be changed.")
     # Other devices hold older cookies and are now rejected; this device gets a fresh one.
     resp = RedirectResponse("/profile?ok=password", status_code=303)
-    resp.set_cookie(COOKIE, make_session(user.id), max_age=MAX_AGE, httponly=True, samesite="strict")
+    set_session_cookie(resp, user.id)
     return resp
 
 def _email_page(request, user, status=200, error=None, typed=None):

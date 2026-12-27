@@ -3,7 +3,7 @@ from pathlib import Path
 from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import PlainTextResponse, RedirectResponse
 
-from app.auth import COOKIE, MAX_AGE, authenticate, current_user, make_session
+from app.auth import authenticate, clear_session_cookie, current_user, set_session_cookie
 from app.ratelimit import is_locked, record_failure
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -39,8 +39,7 @@ def login(request: Request, username: str = Form(...), password: str = Form(...)
         return render(request, "login.html", status_code=401,
                       error="Invalid username or password.")
     resp = RedirectResponse("/", status_code=303)
-    resp.set_cookie(COOKIE, make_session(user_id), max_age=MAX_AGE,
-                    httponly=True, samesite="strict")
+    set_session_cookie(resp, user_id)
     return resp
 
 
@@ -48,7 +47,7 @@ def login(request: Request, username: str = Form(...), password: str = Form(...)
 def logout(request: Request, csrf: str = Form(...)):
     check_csrf(request, csrf)
     resp = RedirectResponse("/login", status_code=303)
-    resp.delete_cookie(COOKIE)
+    clear_session_cookie(resp)
     return resp
 
 
@@ -214,7 +213,7 @@ def register(request: Request, username: str = Form(...), password: str = Form(.
                       error="That username is not available.")
     record_registration(_client_ip(request))
     resp = RedirectResponse("/", status_code=303)
-    resp.set_cookie(COOKIE, make_session(uid), max_age=MAX_AGE, httponly=True, samesite="strict")
+    set_session_cookie(resp, uid)
     return resp
 
 
