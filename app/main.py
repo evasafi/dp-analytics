@@ -6,7 +6,7 @@ from fastapi.responses import RedirectResponse
 from app.auth import COOKIE, MAX_AGE, authenticate, current_user, make_session
 from app.ratelimit import is_locked, record_failure
 
-app = FastAPI()
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 from app.web import check_csrf, render
 
 
