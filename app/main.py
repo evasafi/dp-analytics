@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from fastapi import FastAPI, Form, HTTPException, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import PlainTextResponse, RedirectResponse
 
 from app.auth import COOKIE, MAX_AGE, authenticate, current_user, make_session
 from app.ratelimit import is_locked, record_failure
@@ -274,3 +274,22 @@ async def friendly_errors(request: Request, exc: StarletteHTTPException):
         return _error_templates.TemplateResponse(request, "error.html", {"heading": heading, "message": message, "links": links},
                                                  status_code=exc.status_code)
     return await http_exception_handler(request, exc)
+
+
+_SERVER_ERROR = ("Something went wrong",
+                 "Something went wrong on our side. If you were submitting a form, check the page before trying again, in case it went through.",
+                 [("Back to the board", "/board"), ("Go to my page", "/")])
+
+
+@app.exception_handler(Exception)
+async def server_error(request: Request, exc: Exception):
+    """An unexpected crash. Browsers get a readable page, everything else the plain text it always got. Starlette sends
+    this response and then re-raises the exception, so the traceback still reaches the server log."""
+    if "text/html" in request.headers.get("accept", ""):
+        try:
+            return _error_templates.TemplateResponse(
+                request, "error.html", {"heading": _SERVER_ERROR[0], "message": _SERVER_ERROR[1], "links": _SERVER_ERROR[2]},
+                status_code=500)
+        except Exception:
+            pass
+    return PlainTextResponse("Internal Server Error", status_code=500)
