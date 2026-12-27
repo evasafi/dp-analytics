@@ -5,7 +5,8 @@
   <p>Signed in as <strong>{{ user.username }}</strong> (admin).</p>
   {% for b in budgets %}<p>Privacy budget, {{ b.name }}: spent <strong>{{ "%.1f"|format(b.spent) }}</strong> of {{ "%.1f"|format(b.total) }} ({{ "%.1f"|format(b.remaining) }} remaining).</p>{% endfor %}
 
-  <h3>Audit log (latest 50)</h3>
+  <h3>Audit log</h3>
+  <p>{% if rows %}Showing {{ first }} to {{ last }} of {{ total }}, newest first.{% elif total %}No entries on this page.{% else %}No queries have been logged yet.{% endif %}</p>
   <table border="1" cellpadding="4">
     <tr><th>Time</th><th>User</th><th>Type</th><th>Parameters</th><th>Epsilon</th><th>Result hash</th></tr>
     {% for r in rows %}
@@ -19,6 +20,10 @@
     </tr>
     {% endfor %}
   </table>
+  <p>
+    {% if prev_url %}<a class="btn" href="{{ prev_url }}">Newer</a>{% endif %}
+    {% if next_url %}<a class="btn" href="{{ next_url }}">Older</a>{% endif %}
+  </p>
 
   
 {% endblock %}

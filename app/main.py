@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from fastapi import FastAPI, Form, HTTPException, Request
+from fastapi import FastAPI, Form, HTTPException, Query, Request
 from fastapi.responses import PlainTextResponse, RedirectResponse
 
 from app.auth import authenticate, clear_session_cookie, current_user, set_session_cookie
@@ -100,16 +100,26 @@ def _params_text(p) -> str:
             bits.append(f"{k}: {part(p[k])}")
     return "; ".join(bits)
 
+ADMIN_PAGE_SIZE = 50
+
+
 @app.get("/admin")
-def admin_page(request: Request, user=Depends(require_role("admin"))):
+def admin_page(request: Request, page: int = Query(1, ge=1, le=1000), user=Depends(require_role("admin"))):
     with engine.connect() as c:
         rows = c.execute(text(
             "SELECT a.ts, u.username, a.query_type, a.params, a.epsilon_charged, "
             "a.result_hash FROM audit_log a JOIN users u ON u.id = a.user_id "
-            "ORDER BY a.id DESC LIMIT 50")).all()
+            "ORDER BY a.id DESC LIMIT :lim OFFSET :off"),
+            {"lim": ADMIN_PAGE_SIZE, "off": (page - 1) * ADMIN_PAGE_SIZE}).all()
+        total = c.execute(text("SELECT count(*) FROM audit_log a JOIN users u ON u.id = a.user_id")).scalar_one()
     rows = [{"ts": r.ts, "username": r.username, "query_type": r.query_type, "params_text": _params_text(r.params),
              "epsilon_charged": r.epsilon_charged, "result_hash": r.result_hash} for r in rows]
-    return render(request, "admin.html", user=user, budgets=_budgets(), rows=rows)
+    offset = (page - 1) * ADMIN_PAGE_SIZE
+    first = offset + 1 if rows else 0
+    return render(request, "admin.html", user=user, budgets=_budgets(), rows=rows, total=total, first=first,
+                  last=offset + len(rows),
+                  prev_url=f"/admin?page={page - 1}" if page > 1 else None,
+                  next_url=f"/admin?page={page + 1}" if offset + ADMIN_PAGE_SIZE < total else None)
 
 
 
