@@ -7,7 +7,7 @@ from app.auth import authenticate, clear_session_cookie, current_user, set_sessi
 from app.ratelimit import is_locked, record_failure
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-from app.web import check_csrf, render
+from app.web import CSRF_DETAIL, check_csrf, render
 
 
 @app.get("/")
@@ -280,7 +280,7 @@ async def friendly_errors(request: Request, exc: StarletteHTTPException):
     """Browsers get a readable page. Anything else (tests, scripts) still gets the same JSON and status code as before.
     The page is rendered without a CSRF cookie, so public pages keep setting no cookies."""
     if "text/html" in request.headers.get("accept", "") and exc.status_code in _ERROR_PAGES:
-        heading, message, links = _FORM_EXPIRED if exc.detail == "bad CSRF token" else _ERROR_PAGES[exc.status_code]
+        heading, message, links = _FORM_EXPIRED if exc.detail == CSRF_DETAIL else _ERROR_PAGES[exc.status_code]
         return _error_templates.TemplateResponse(request, "error.html", {"heading": heading, "message": message, "links": links},
                                                  status_code=exc.status_code)
     return await http_exception_handler(request, exc)

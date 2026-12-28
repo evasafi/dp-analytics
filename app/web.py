@@ -54,10 +54,13 @@ def render(request: Request, name: str, status_code: int = 200, **ctx):
     return resp
 
 
+CSRF_DETAIL = "bad CSRF token"
+
+
 def check_csrf(request: Request, form_token: str):
     raw = _read_csrf(request)
     if raw is None or not secrets.compare_digest(raw, form_token):
-        raise HTTPException(status_code=403, detail="bad CSRF token")
+        raise HTTPException(status_code=403, detail=CSRF_DETAIL)
 
 
 def client_ip(request: Request) -> str:
