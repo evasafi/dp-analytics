@@ -213,11 +213,12 @@ def register(request: Request, username: str = Form(...), password: str = Form(.
     if role not in SELF_ROLES or not USERNAME_RE.match(username) or not 12 <= len(password) <= 200:
         return render(request, "register.html", status_code=400,
                       error="Check the username (3 to 30 characters) and the password (12 or more).")
+    pw_hash = hash_password(password)
     try:
         with engine.begin() as conn:
             uid = conn.execute(
                 text("INSERT INTO users (username, password_hash, role) VALUES (:u, :h, :r) RETURNING id"),
-                {"u": username, "h": hash_password(password), "r": role}).scalar_one()
+                {"u": username, "h": pw_hash, "r": role}).scalar_one()
     except IntegrityError:
         return render(request, "register.html", status_code=400,
                       error="That username is not available.")
