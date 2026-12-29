@@ -116,7 +116,7 @@ foreach ($t in "test_schema","test_roles","test_admin","test_requesters","test_v
 }
 ```
 
-`test_dp_statistical` and `test_engine_dp` check the noise statistically, and `test_ratelimit` and `test_ratelimit_expiry` check the login lockout (run the second at least five minutes after the first). `dev/README.md` lists every script in the folder, and `THREAT_MODEL.md` section 5 says which tests count as evidence.
+`test_dp_statistical` and `test_needs_dp` check the noise statistically, and `test_ratelimit` and `test_ratelimit_expiry` check the login lockout (run the second at least five minutes after the first). `dev/README.md` lists every script in the folder, and `THREAT_MODEL.md` section 5 says which tests count as evidence.
 
 ## Queries (analytics)
 
@@ -124,7 +124,7 @@ Analysts use `/analyst`. They pick a dataset (`needs_synthetic` or `needs_live`)
 
 Each requester counts for at most their first 3 needs, so one person changes any table by at most 3 and the noise is sized for that: a typical error of about 30 per cell. Cells whose noisy count is below 30 are shown as suppressed, but shown values can still be noise. The synthetic dataset's distributions are assumptions, and `needs_live` holds demo data. Province and status counts include item needs, need type and goal band count money needs only, and the 3-need cap covers both kinds together.
 
-`app/noise.py`, `app/engine.py` and `app/engine_noise.py` are code from the earlier engine. The analytics still use a few of their parts (the noise function, the grouping description and the cell limit).
+`app/noise.py` is the only file left from the earlier engine: a thin wrapper, `_laplace`, around the Laplace mechanism, which the analytics use. The grouping description (`Spec`) and the cell limit now live in `app/needs_engine.py`.
 
 
 

@@ -21,7 +21,7 @@ def check(label, ok):
 
 
 OLD = re.compile(r"^\s*(?:from|import)\s+app\.engine(?:_noise)?\b", re.M)
-live = [p for p in Path("app").rglob("*.py") if p.name not in ("engine.py", "engine_noise.py")]
+live = [p for folder in ("app", "dev") for p in Path(folder).rglob("*.py")]
 offenders = sorted(str(p) for p in live if OLD.search(p.read_text(encoding="utf-8")))
 ne_src = Path("app/needs_engine.py").read_text(encoding="utf-8")
 main_src = Path("app/main.py").read_text(encoding="utf-8")
@@ -30,7 +30,8 @@ check("Spec is defined in needs_engine.py", ne.Spec.__module__ == "app.needs_eng
 check("MAX_CELLS is defined there and is still 150", ne.MAX_CELLS == 150 and bool(re.search(r"^MAX_CELLS = 150\b", ne_src, re.M)))
 check("the analytics route uses that Spec", ra.Spec is ne.Spec)
 check("main.py takes SUPPRESS_BELOW from needs_engine", "from app.needs_engine import SUPPRESS_BELOW" in main_src)
-check("no live module imports the old engine or engine_noise: " + str(offenders), not offenders)
+check("nothing in app/ or dev/ imports the old engine or engine_noise: " + str(offenders), not offenders)
+check("the old engine files are gone", not Path("app/engine.py").exists() and not Path("app/engine_noise.py").exists())
 
 print()
 print(f"{total - len(fails)} of {total} checks passed")

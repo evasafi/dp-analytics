@@ -51,7 +51,7 @@ foreach ($t in "test_schema","test_roles","test_admin","test_requesters","test_v
 
 | Script | What it is |
 |---|---|
-| `test_dp_statistical.py`, `test_engine_dp.py` | Statistical checks that the noise matches its epsilon, with deliberately wrong controls. They take a few minutes |
+| `test_dp_statistical.py`, `test_needs_dp.py` | Statistical checks that the noise matches its epsilon, with deliberately wrong controls. They take a few minutes |
 | `test_ratelimit.py`, `test_ratelimit_expiry.py` | The login lockout. Run the second at least five minutes after the first. Both print their expected values; they do not assert them |
 | `attack_sim.py` | A simulation of an analyst averaging away noise by repeating a query. It uses no database |
 | `check_failures.py` | A helper that lists the failed logins used by the lockout tests |
