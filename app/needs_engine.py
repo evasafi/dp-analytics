@@ -9,6 +9,7 @@ needs_live reads needs_analytics (verified needs on the platform). A view name i
 """
 import hashlib
 import json
+from dataclasses import dataclass
 from itertools import product
 
 from sqlalchemy import text
@@ -16,7 +17,6 @@ from sqlalchemy import text
 from app.budget import spend
 from app.config import settings
 from app.db import engine
-from app.engine import MAX_CELLS, Spec
 from app.noise import _laplace
 from app.provinces import PROVINCES
 from app.reference import PURPOSES
@@ -24,6 +24,7 @@ from app.reference import PURPOSES
 CAP = 3
 SENSITIVITY = CAP
 SUPPRESS_BELOW = 30
+MAX_CELLS = 150   # most cells one query may return: a backstop above the largest allowed grouping (province, 81 cells)
 
 # dataset name -> source view. Tests add throwaway dataset names here; nothing else does.
 SOURCES = {"needs_synthetic": "synth_analytics", "needs_live": "needs_analytics"}
@@ -44,6 +45,15 @@ LIVE_ONLY = frozenset(["kind", "item_category"])
 ALLOWED_GROUPINGS = {frozenset(["need_type"]), frozenset(["province"]), frozenset(["status"]),
                      frozenset(["need_type", "status"]), frozenset(["band"]),
                      frozenset(["kind"]), frozenset(["item_category"]), frozenset(["item_category", "status"])}
+
+
+@dataclass(frozen=True)
+class Spec:
+    """One query: counts of needs grouped by dimensions from DIMS. measure and filters are kept so every stored
+    audit record has the same shape, but this engine accepts only measure "count" and no filters (validate_needs)."""
+    measure: str                 # only "count" is accepted
+    group_by: tuple = ()         # dimension names, at most two, one of ALLOWED_GROUPINGS
+    filters: tuple = ()          # must be empty here
 
 
 def dim_values(d: str) -> list:

@@ -10,7 +10,7 @@ from app.auth import hash_password
 from app.config import settings
 from app.db import engine as app_engine
 from app.districts import DISTRICTS_BY_PROVINCE
-from app.engine import Spec
+from app.needs_engine import Spec
 from app.routes.analytics import GROUPINGS, _spec
 
 admin = create_engine(make_url(settings.database_url).set(username="postgres", password=getpass.getpass("postgres password: ")))

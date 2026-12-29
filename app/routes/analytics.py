@@ -13,7 +13,7 @@ from app.auth import require_role
 from app.budget import BudgetExhausted
 from app.config import settings
 from app.db import engine
-from app.engine import Spec
+from app.needs_engine import Spec
 from app.web import check_csrf, render
 
 router = APIRouter()

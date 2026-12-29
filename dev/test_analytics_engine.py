@@ -22,7 +22,7 @@ from app.budget import BudgetExhausted
 from app.config import settings
 from app.db import engine
 from app.districts import DISTRICTS_BY_PROVINCE
-from app.engine import Spec
+from app.needs_engine import Spec
 from app.noise import _laplace
 
 admin = create_engine(make_url(settings.database_url).set(username="postgres", password=getpass.getpass("postgres password: ")))
