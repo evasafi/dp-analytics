@@ -1,3 +1,6 @@
+import threading
+from contextlib import contextmanager
+
 from sqlalchemy import text
 
 from app.db import engine
@@ -28,6 +31,27 @@ def record_failure(username: str, ip: str) -> None:
             text("INSERT INTO login_failures (username, ip) VALUES (:u, :ip)"),
             {"u": username[:100], "ip": ip},
         )
+
+_STRIPES = 64
+_locks = [threading.Lock() for _ in range(_STRIPES)]
+
+
+@contextmanager
+def attempt_guard(username: str, ip: str):
+    """Make attempts for one username, and for one address, wait for each other.
+
+    Without this, guesses that arrive together all pass the check before any of them is recorded, so the limit
+    of 5 means nothing for a burst. Within one server process this closes that gap. Across processes it does
+    not. Waiting here holds no database connection. The two locks are always taken in the same order."""
+    ids = sorted({hash(("u", username)) % _STRIPES, hash(("i", ip)) % _STRIPES})
+    for i in ids:
+        _locks[i].acquire()
+    try:
+        yield
+    finally:
+        for i in reversed(ids):
+            _locks[i].release()
+
 
 REGISTER_KEY = "__register__"
 MAX_REGISTRATIONS_PER_HOUR = 5

@@ -4,7 +4,7 @@ from fastapi import FastAPI, Form, HTTPException, Query, Request
 from fastapi.responses import PlainTextResponse, RedirectResponse
 
 from app.auth import authenticate, clear_session_cookie, current_user, set_session_cookie
-from app.ratelimit import is_locked, record_failure
+from app.ratelimit import attempt_guard, is_locked, record_failure
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 from app.web import CSRF_DETAIL, check_csrf, render
@@ -30,12 +30,15 @@ def login(request: Request, username: str = Form(...), password: str = Form(...)
           csrf: str = Form(...)):
     check_csrf(request, csrf)
     ip = request.client.host if request.client else "unknown"
-    if is_locked(username, ip):
+    with attempt_guard(username, ip):
+        locked = is_locked(username, ip)
+        user_id = None if locked else authenticate(username, password)
+        if not locked and user_id is None:
+            record_failure(username, ip)
+    if locked:
         return render(request, "login.html", status_code=429,
                       error="Too many failed attempts. Try again in a few minutes.")
-    user_id = authenticate(username, password)
     if user_id is None:
-        record_failure(username, ip)
         return render(request, "login.html", status_code=401,
                       error="Invalid username or password.")
     resp = RedirectResponse("/", status_code=303)
